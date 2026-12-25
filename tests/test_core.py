@@ -1144,11 +1144,32 @@ def test_cull_timeout(cache):
     transact = mock.Mock()
     transact.side_effect = [dc.Timeout]
 
-    with mock.patch.object(cache, 'expire', lambda now: 0):
+    with mock.patch.object(cache, 'expire', lambda now, retry=False: 0):
         with mock.patch.object(cache, 'volume', lambda: int(1e12)):
             with mock.patch.object(cache, '_transact', transact):
                 with pytest.raises(dc.Timeout):
                     cache.cull()
+
+
+def test_cull_eviction_policy_none_returns_expired_count(cache):
+    cache.reset('eviction_policy', 'none')
+    cache.reset('cull_limit', 0)
+    with mock.patch('diskcache.core.time.time', return_value=1000.0):
+        for i in range(5):
+            cache.set(f'k{i}', i, expire=1.0)
+    with mock.patch('diskcache.core.time.time', return_value=1010.0):
+        removed = cache.cull()
+    assert len(cache) == 0
+    assert removed == 5
+
+
+def test_cull_forwards_retry_to_expire(cache):
+    cache.reset('eviction_policy', 'none')
+    expire_mock = mock.Mock(return_value=3)
+    with mock.patch.object(cache, 'expire', expire_mock):
+        assert cache.cull(retry=True) == 3
+    assert expire_mock.call_count == 1
+    assert expire_mock.call_args.kwargs == {'retry': True}
 
 
 def test_key_roundtrip(cache):

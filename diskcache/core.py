@@ -2120,14 +2120,14 @@ class Cache:
 
         # Remove expired items.
 
-        count = self.expire(now)
+        count = self.expire(now, retry=retry)
 
         # Remove items by policy.
 
         select_policy = EVICTION_POLICY[self.eviction_policy]['cull']
 
         if select_policy is None:
-            return 0
+            return count
 
         select_filename = select_policy.format(fields='filename', now=now)
 
