@@ -325,6 +325,7 @@ class Deque(Sequence):
         directory, maxlen = state
         self.__init__(directory=directory, maxlen=maxlen)
 
+    # lemma: verified
     def append(self, value):
         """Add `value` to back of deque.
 

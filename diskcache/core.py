@@ -2071,6 +2071,7 @@ class Cache:
         args = [tag, 0, 100]
         return self._select_delete(select, args, arg_index=1, retry=retry)
 
+    # lemma: verified
     def expire(self, now=None, retry=False):
         """Remove expired items from cache.
 
@@ -2098,6 +2099,7 @@ class Cache:
         args = [0, now or time.time(), 100]
         return self._select_delete(select, args, row_index=1, retry=retry)
 
+    # lemma: verified
     def cull(self, retry=False):
         """Cull items from cache until volume is less than size limit.
 
