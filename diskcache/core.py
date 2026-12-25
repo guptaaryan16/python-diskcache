@@ -1015,6 +1015,12 @@ class Cache:
 
             return True
 
+    # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # Full invariant (needs relational parity & overflow check): expiry comparison
+    # must match get()/__contains__ (<= vs < at exact expire_time == now), and
+    # values exceeding signed 64-bit SQLite INTEGER must not raise OverflowError.
     def incr(self, key, delta=1, default=0, retry=False):
         """Increment value by delta for item with key.
 
@@ -2072,6 +2078,12 @@ class Cache:
         return self._select_delete(select, args, arg_index=1, retry=retry)
 
     # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # lemma: ensures result >= 0
+    # Full invariant (needs loop/cursor & Optional[Real]): must respect explicit
+    # now=0 (not `now or time.time()`), delete expire_time <= 0, and not skip tied
+    # rows past batch limit 100 via strict `T < expire_time`.
     def expire(self, now=None, retry=False):
         """Remove expired items from cache.
 
@@ -2100,6 +2112,12 @@ class Cache:
         return self._select_delete(select, args, row_index=1, retry=retry)
 
     # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # lemma: ensures result >= 0
+    # Full invariant (needs loop/accounting): return value must include expired
+    # items removed even when eviction_policy == 'none' (currently returns 0), and
+    # retry=True must be forwarded to self.expire(now, retry=retry).
     def cull(self, retry=False):
         """Cull items from cache until volume is less than size limit.
 

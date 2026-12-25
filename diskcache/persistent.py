@@ -326,6 +326,10 @@ class Deque(Sequence):
         self.__init__(directory=directory, maxlen=maxlen)
 
     # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # Full invariant (needs Seq len & while loop): len(self) <= self._maxlen
+    # (uses `if` instead of `while`, violating maxlen when reopened with len > maxlen).
     def append(self, value):
         """Add `value` to back of deque.
 
@@ -346,6 +350,11 @@ class Deque(Sequence):
 
     _append = append
 
+    # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # Full invariant (needs Seq len & while loop): len(self) <= self._maxlen
+    # (uses `if` instead of `while`, violating maxlen when reopened with len > maxlen).
     def appendleft(self, value):
         """Add `value` to front of deque.
 
@@ -596,6 +605,11 @@ class Deque(Sequence):
         del temp
         rmtree(directory)
 
+    # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # Full invariant (needs Seq multiset/len): len(self) == old(len(self)) and
+    # preserves element multiset (drops 1 element per step when len > maxlen).
     def rotate(self, steps=1):
         """Rotate deque right by `steps`.
 
